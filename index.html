@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>分帳計算機</title>
 <meta name="description" content="免費線上分帳計算機：出國旅遊、聚餐、室友分攤，支援日圓、美金、韓元等多幣別換算，自動算出最少轉帳次數，結果一鍵複製到 LINE。">
+<link rel="canonical" href="https://zxcv56asd-design.github.io/split-bill/">
+<meta property="og:title" content="分帳計算機｜旅遊聚餐多幣別自動分帳">
+<meta property="og:description" content="記下誰付了什麼，自動換算外幣，算出最少轉帳次數，結果一鍵貼到 LINE。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zxcv56asd-design.github.io/split-bill/">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -135,6 +140,37 @@ th{font-weight:500;color:var(--mute)}
   <p class="note" id="sampleNote">目前顯示的是範例資料，按「清空重來」開始記你的帳。</p>
 </aside>
 </main>
+
+<style>
+.faq{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 48px}
+.faq>h2{font-size:clamp(24px,3vw,32px);margin-bottom:16px}
+.faq details{background:var(--paper);border-radius:12px;margin-bottom:10px;padding:0 18px}
+.faq summary{cursor:pointer;font-weight:700;padding:14px 0;min-height:44px}
+.faq details p{margin:0 0 16px;color:var(--mute);max-width:70ch}
+.faq a,footer a{color:var(--teal);font-weight:500}
+footer{border-top:1px solid var(--line);padding:24px max(5vw,16px) 40px;font-size:14px;color:var(--mute)}
+footer .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
+</style>
+<section class="faq" aria-labelledby="h-faq">
+  <h2 id="h-faq">常見問題</h2>
+  <details><summary>分帳計算機怎麼用？</summary><p>先新增所有成員，再一筆一筆輸入花費：金額、幣別、誰付的，以及哪些人要分攤。右邊的結算會即時算出每個人該付給誰多少錢，最後按「複製結果」貼到 LINE 群組就完成了。</p></details>
+  <details><summary>出國用外幣付錢要怎麼分帳？</summary><p>直接用當地幣別記帳，再到「匯率」欄位填入實際匯率，計算機會自動換算成台幣。建議用信用卡帳單上的實際匯率，或換匯時拿到的匯率，結果會最準確。更多細節可以看<a href="guide.html">出國分帳完整教學</a>。</p></details>
+  <details><summary>有人沒參加某個行程，可以不算他嗎？</summary><p>可以。新增花費時，把沒參加的人取消勾選，這筆錢就只由勾選的人平分。</p></details>
+  <details><summary>為什麼轉帳次數這麼少？</summary><p>計算機會先算出每個人總共多付或少付多少，再讓欠最多的人直接付給被欠最多的人，用最少的轉帳次數把帳結清，不用每筆花費各自轉一次。</p></details>
+  <details><summary>我的資料會被上傳嗎？</summary><p>不會。所有資料只存在你自己的瀏覽器裡，換手機或清除瀏覽資料後就會消失。詳細說明請看<a href="privacy.html">隱私權政策</a>。</p></details>
+</section>
+<footer><div class="in">
+  <span>© 2026 分帳計算機</span>
+  <nav aria-label="網站連結"><a href="guide.html">出國分帳教學</a><a href="about.html">關於我們</a><a href="privacy.html">隱私權政策</a></nav>
+</div></footer>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"分帳計算機怎麼用？","acceptedAnswer":{"@type":"Answer","text":"先新增所有成員，再輸入每筆花費的金額、幣別、付款人和分攤的人，右邊會即時算出每個人該付給誰多少錢，可一鍵複製結果到 LINE。"}},
+{"@type":"Question","name":"出國用外幣付錢要怎麼分帳？","acceptedAnswer":{"@type":"Answer","text":"直接用當地幣別記帳，再填入實際匯率，計算機會自動換算成台幣。"}},
+{"@type":"Question","name":"有人沒參加某個行程，可以不算他嗎？","acceptedAnswer":{"@type":"Answer","text":"可以，新增花費時取消勾選沒參加的人，這筆錢就只由勾選的人平分。"}},
+{"@type":"Question","name":"我的資料會被上傳嗎？","acceptedAnswer":{"@type":"Answer","text":"不會，所有資料只存在你自己的瀏覽器裡。"}}]}
+</script>
 
 <script>
 {
