@@ -60,6 +60,8 @@ main{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px) 48px;display:g
 .who{display:flex;flex-wrap:wrap;gap:8px}
 .who label{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);cursor:pointer;user-select:none}
 .who input{width:18px;min-height:18px;height:18px;accent-color:var(--teal)}
+.who button{min-height:40px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--line);background:none;font-weight:500}
+.who button[aria-checked=true]{border-color:var(--teal);background:var(--teal);color:light-dark(#fff,#08201e);font-weight:700}
 .who label:has(input:checked){border-color:var(--teal);background:light-dark(#e3f1ef,#123230)}
 .rates{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .rates label{font-size:14px}
@@ -80,6 +82,7 @@ ul.ex{list-style:none;margin:0;padding:0}
     <h2 id="h-mem">成員</h2>
     <div class="chips" id="chips"></div>
     <form id="memForm" class="row"><label style="flex:3 1 160px"><span class="sr">新增成員</span><input id="memName" placeholder="輸入名字後按新增" maxlength="20"></label><button class="ghost" style="flex:0 0 auto">新增</button></form>
+    <p class="note" id="memMsg" role="status" style="color:var(--coral)"></p>
   </section>
 
   <section class="card" aria-labelledby="h-add">
@@ -87,10 +90,10 @@ ul.ex{list-style:none;margin:0;padding:0}
     <form id="exForm">
       <label class="fld"><span>項目</span><input id="exDesc" placeholder="例如：晚餐燒肉" maxlength="40"></label>
       <div class="row">
-        <label class="fld" style="flex:2 1 150px"><span>金額</span><input id="exAmt" type="number" inputmode="decimal" min="0" step="any" placeholder="0" required></label>
-        <label class="fld" style="flex:1 1 110px"><span>幣別</span><select id="exCur"></select></label>
+        <label class="fld" style="flex:2 1 150px"><span>金額</span><input id="exAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
         <label class="fld" style="flex:2 1 150px"><span>誰付的</span><select id="exPayer"></select></label>
       </div>
+      <div class="fld"><span id="curLbl">幣別</span><div class="who" id="exCur" role="radiogroup" aria-labelledby="curLbl"></div><p class="note" id="exPrev"></p></div>
       <div class="fld"><span>大家平分（取消勾選不分攤的人）</span><div class="who" id="exWho"></div></div>
       <div class="row"><button class="pri" id="exSubmit">加入花費</button><button type="button" class="ghost" id="exCancel" hidden>取消編輯</button></div>
       <p class="note" id="exErr" role="alert"></p>
@@ -127,7 +130,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
 th{font-weight:500;color:var(--mute)}
 .pos{color:var(--teal);font-weight:700}.neg{color:var(--coral);font-weight:700}
 .btns{display:flex;flex-wrap:wrap;gap:10px}.btns>*{flex:1 1 140px}
-@media(max-width:860px){.stub{position:static}}
+@media(max-width:860px){.stub{position:relative;top:0}}
 </style>
 <aside class="stub" aria-labelledby="h-res">
   <h2 id="h-res">結算：誰該付給誰</h2>
@@ -186,7 +189,11 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.members))S=sample();
 S.rates={...DEF_RATES,...S.rates};
-let editId=null,lastDel=null;
+let editId=null,lastDel=null,curSel='TWD';
+function drawCur(){if(!(curSel in S.rates))curSel='TWD';
+  $('exCur').innerHTML=Object.keys(S.rates).map(c=>`<button type="button" role="radio" data-cur="${c}" aria-checked="${c===curSel}">${CUR_NAME[c]||c}</button>`).join('');prev()}
+function prev(){const a=parseFloat(($('exAmt').value||'').replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[,，\s]/g,''));
+  $('exPrev').textContent=a>0?(curSel==='TWD'?`這筆是 ${fmt(a)}`:`這筆是 ${fmtC(a,curSel)}，約 ${fmt(a*(Number(S.rates[curSel])||0))}`):'';}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>'NT$'+Math.round(n).toLocaleString('zh-TW');
@@ -223,8 +230,7 @@ function render(){
   const checked=new Set([...document.querySelectorAll('#exWho input')].map(x=>x.checked?x.value:null).filter(Boolean));
   const fresh=!document.querySelector('#exWho input');
   $('exWho').innerHTML=S.members.map(m=>`<label><input type="checkbox" value="${esc(m)}" ${fresh||checked.has(m)||!document.querySelector('#exWho input[value="'+CSS.escape(m)+'"]')?'checked':''}>${esc(m)}</label>`).join('');
-  const cv=$('exCur').value||'TWD';
-  $('exCur').innerHTML=Object.keys(S.rates).map(c=>`<option value="${c}">${CUR_NAME[c]||c}</option>`).join('');$('exCur').value=cv;
+  drawCur();
   $('rates').innerHTML=Object.keys(S.rates).filter(c=>c!=='TWD').map(c=>`<label>${CUR_NAME[c]} ${c}<input type="number" step="any" min="0" inputmode="decimal" data-rate="${c}" value="${S.rates[c]}"></label>`).join('');
   $('exList').innerHTML=S.expenses.length?S.expenses.slice().reverse().map(e=>{
     const tw=e.cur==='TWD'?'':` ≈ ${fmt(toTWD(e))}`;
@@ -242,29 +248,37 @@ function touch(){S.sample=false;save();render()}
 
 $('trip').addEventListener('input',e=>{S.trip=e.target.value;S.sample=false;save();$('sampleNote').hidden=true});
 $('memForm').addEventListener('submit',e=>{e.preventDefault();const n=$('memName').value.trim();
-  if(!n)return;if(S.members.includes(n)){$('memName').select();return}
+  if(!n){$('memMsg').textContent='請先輸入名字。';return}if(S.members.includes(n)){$('memMsg').textContent=`已經有「${n}」了，換個名字或加上編號，例如 ${n}2。`;$('memName').select();return}$('memMsg').textContent='';
   S.members.push(n);$('memName').value='';touch()});
-$('chips').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i==null)return;const m=S.members[i];
-  if(S.expenses.some(x=>x.payer===m||x.who.includes(m))){$('exErr').textContent=`${m} 還有相關花費，請先修改或刪除那些花費再移除。`;$('exErr').scrollIntoView({block:'center'});return}
-  S.members.splice(i,1);touch()});
+let rmPending=null,rmTimer;
+$('chips').addEventListener('click',e=>{const btn=e.target.closest('[data-rm]');if(!btn)return;const i=+btn.dataset.rm,m=S.members[i];
+  const paid=S.expenses.filter(x=>x.payer===m).length,inSplit=S.expenses.some(x=>x.who.includes(m));
+  if((paid||inSplit)&&rmPending!==m){rmPending=m;clearTimeout(rmTimer);
+    $('memMsg').textContent=`再按一次 ${m} 的 × 確認刪除。`+(paid?`他付的 ${paid} 筆花費會一起刪除，`:'')+'其他花費改由剩下的人平分。';
+    rmTimer=setTimeout(()=>{rmPending=null;$('memMsg').textContent=''},5000);return}
+  rmPending=null;$('memMsg').textContent='';
+  S.expenses=S.expenses.filter(x=>x.payer!==m).map(x=>({...x,who:x.who.filter(w=>w!==m)})).filter(x=>x.who.length);
+  S.members.splice(i,1);if(editId!=null&&!S.expenses.some(x=>x.id===editId))resetForm();touch()});
 $('rates').addEventListener('input',e=>{const c=e.target.dataset.rate;if(!c)return;S.rates[c]=parseFloat(e.target.value)||0;S.sample=false;save();
   const {b}=compute();render();const el=document.querySelector(`[data-rate="${c}"]`);el.focus();el.setSelectionRange?.(99,99)});
 
 function resetForm(){editId=null;$('exForm').reset();$('exSubmit').textContent='加入花費';$('exCancel').hidden=true;
-  document.querySelectorAll('#exWho input').forEach(x=>x.checked=true);$('exErr').textContent=''}
+  document.querySelectorAll('#exWho input').forEach(x=>x.checked=true);$('exErr').textContent='';prev()}
 $('exCancel').addEventListener('click',resetForm);
+$('exCur').addEventListener('click',e=>{const b=e.target.closest('[data-cur]');if(!b)return;curSel=b.dataset.cur;drawCur()});
+$('exAmt').addEventListener('input',prev);
 $('exForm').addEventListener('submit',e=>{e.preventDefault();
-  const amt=parseFloat($('exAmt').value),who=[...document.querySelectorAll('#exWho input:checked')].map(x=>x.value);
+  const amt=parseFloat($('exAmt').value.replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[,，\s]/g,'')),who=[...document.querySelectorAll('#exWho input:checked')].map(x=>x.value);
   if(S.members.length<1){$('exErr').textContent='請先新增成員。';return}
   if(!(amt>0)){$('exErr').textContent='請輸入大於 0 的金額。';return}
   if(!who.length){$('exErr').textContent='至少要勾選一個人分攤。';return}
-  const rec={desc:$('exDesc').value.trim(),amt,cur:$('exCur').value,payer:$('exPayer').value,who};
+  const rec={desc:$('exDesc').value.trim(),amt,cur:curSel,payer:$('exPayer').value,who};
   if(editId!=null){Object.assign(S.expenses.find(x=>x.id===editId),rec)}
   else{rec.id=Date.now();S.expenses.push(rec)}
-  const cur=rec.cur,payer=rec.payer;resetForm();$('exCur').value=cur;$('exPayer').value=payer;touch();$('exDesc').focus()});
+  const cur=rec.cur,payer=rec.payer;resetForm();curSel=cur;$('exPayer').value=payer;touch();$('exDesc').focus()});
 $('exList').addEventListener('click',e=>{
   const ed=e.target.dataset.ed,del=e.target.dataset.del;
-  if(ed){const x=S.expenses.find(y=>y.id==ed);editId=x.id;$('exDesc').value=x.desc;$('exAmt').value=x.amt;$('exCur').value=x.cur;$('exPayer').value=x.payer;
+  if(ed){const x=S.expenses.find(y=>y.id==ed);editId=x.id;$('exDesc').value=x.desc;$('exAmt').value=x.amt;curSel=x.cur;drawCur();$('exPayer').value=x.payer;
     document.querySelectorAll('#exWho input').forEach(i=>i.checked=x.who.includes(i.value));
     $('exSubmit').textContent='儲存修改';$('exCancel').hidden=false;$('h-add').scrollIntoView({behavior:'smooth',block:'start'});$('exAmt').focus({preventScroll:true})}
   if(del){const k=S.expenses.findIndex(y=>y.id==del);lastDel={x:S.expenses[k],k};S.expenses.splice(k,1);
