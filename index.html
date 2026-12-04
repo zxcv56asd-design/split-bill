@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>分帳計算機</title>
-<meta name="description" content="免費線上分帳計算機：出國旅遊、聚餐、室友分攤，支援日圓、美金、韓元等多幣別換算，自動算出最少轉帳次數，結果一鍵複製到 LINE。">
+<title>算清清｜旅遊聚餐分帳計算機，外幣自動換算</title>
+<meta name="description" content="算清清是免費線上分帳計算機：出國旅遊、聚餐、室友分攤，支援日圓、美金、韓元等多幣別換算，自動算出最少轉帳次數，結果一鍵複製到 LINE。">
 <link rel="canonical" href="https://zxcv56asd-design.github.io/split-bill/">
-<meta property="og:title" content="分帳計算機｜旅遊聚餐多幣別自動分帳">
+<meta property="og:title" content="算清清｜旅遊聚餐分帳計算機，外幣自動換算">
+<meta property="og:site_name" content="算清清">
 <meta property="og:description" content="記下誰付了什麼，自動換算外幣，算出最少轉帳次數，結果一鍵貼到 LINE。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://zxcv56asd-design.github.io/split-bill/">
@@ -38,11 +39,12 @@ header{background:var(--tealbg);color:#f2fbf9;padding:clamp(24px,4vw,44px) max(5
 header .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
 header h1{font-size:clamp(32px,5vw,48px);font-weight:900}
 header p{margin:8px 0 0;opacity:.85;max-width:36em}
+header .tag{margin:6px 0 0;font-size:18px;font-weight:700;opacity:1;color:#bfe9e2}
 #trip{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff;max-width:280px}
 #trip::placeholder{color:rgba(255,255,255,.6)}
 </style>
 <header><div class="in">
-  <div><h1>分帳計算機</h1><p>旅行、聚餐、室友分攤都適用。記下誰付了什麼，自動換算外幣，算出最少的轉帳方式。</p></div>
+  <div><h1>算清清</h1><p class="tag">旅遊聚餐分帳計算機</p><p>旅行、聚餐、室友分攤都適用。記下誰付了什麼，自動換算外幣，算出最少的轉帳方式。</p></div>
   <label style="flex:0 1 280px"><span class="sr">行程名稱</span><input id="trip" placeholder="行程名稱，例如：東京五天四夜"></label>
 </div></header>
 
@@ -157,16 +159,19 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
 </style>
 <section class="faq" aria-labelledby="h-faq">
   <h2 id="h-faq">常見問題</h2>
-  <details><summary>分帳計算機怎麼用？</summary><p>先新增所有成員，再一筆一筆輸入花費：金額、幣別、誰付的，以及哪些人要分攤。右邊的結算會即時算出每個人該付給誰多少錢，最後按「複製結果」貼到 LINE 群組就完成了。</p></details>
+  <details><summary>算清清分帳計算機怎麼用？</summary><p>先新增所有成員，再一筆一筆輸入花費：金額、幣別、誰付的，以及哪些人要分攤。右邊的結算會即時算出每個人該付給誰多少錢，最後按「複製結果」貼到 LINE 群組就完成了。</p></details>
   <details><summary>出國用外幣付錢要怎麼分帳？</summary><p>直接用當地幣別記帳，再到「匯率」欄位填入實際匯率，計算機會自動換算成台幣。建議用信用卡帳單上的實際匯率，或換匯時拿到的匯率，結果會最準確。更多細節可以看<a href="guide.html">出國分帳完整教學</a>。</p></details>
   <details><summary>有人沒參加某個行程，可以不算他嗎？</summary><p>可以。新增花費時，把沒參加的人取消勾選，這筆錢就只由勾選的人平分。</p></details>
   <details><summary>為什麼轉帳次數這麼少？</summary><p>計算機會先算出每個人總共多付或少付多少，再讓欠最多的人直接付給被欠最多的人，用最少的轉帳次數把帳結清，不用每筆花費各自轉一次。</p></details>
   <details><summary>我的資料會被上傳嗎？</summary><p>不會。所有資料只存在你自己的瀏覽器裡，換手機或清除瀏覽資料後就會消失。詳細說明請看<a href="privacy.html">隱私權政策</a>。</p></details>
 </section>
 <footer><div class="in">
-  <span>© 2026 分帳計算機</span>
+  <span>© 2026 算清清</span>
   <nav aria-label="網站連結"><a href="guide.html">出國分帳教學</a><a href="about.html">關於我們</a><a href="privacy.html">隱私權政策</a></nav>
 </div></footer>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"算清清","alternateName":"算清清分帳計算機","url":"https://zxcv56asd-design.github.io/split-bill/"}
+</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"分帳計算機怎麼用？","acceptedAnswer":{"@type":"Answer","text":"先新增所有成員，再輸入每筆花費的金額、幣別、付款人和分攤的人，右邊會即時算出每個人該付給誰多少錢，可一鍵複製結果到 LINE。"}},
