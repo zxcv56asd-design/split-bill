@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分帳計算機</title>
+<meta name="description" content="免費線上分帳計算機：出國旅遊、聚餐、室友分攤，支援日圓、美金、韓元等多幣別換算，自動算出最少轉帳次數，結果一鍵複製到 LINE。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, tidy, money-tool clarity — like a group's shared receipt.
+   IDEA: a printed till receipt that tallies itself; the settlement is the torn-off stub.
+   PICTURE: the live "誰該付給誰" stub, large, with zig-zag torn edge.
+   COLOUR/TYPE: paper white + deep teal #0f5c5a dominant, warm coral #e8553d accent; Noto Sans TC, tabular figures.
+   LAYOUT: form + list left, sticky receipt stub right; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#eef3f1,#0b1716);--paper:light-dark(#ffffff,#13211f);--ink:light-dark(#14201f,#e6efed);--mute:light-dark(#5d6d6a,#93a7a3);--line:light-dark(#d5e0dd,#263936);--teal:light-dark(#0f5c5a,#5fc4b8);--tealbg:light-dark(#0f5c5a,#0f3f3c);--coral:light-dark(#d9442c,#ff7a5f);--field:light-dark(#f6f9f8,#0e1b1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+input,select{font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+button{min-height:44px;border-radius:10px;border:0;padding:8px 16px;cursor:pointer;font-weight:700}
+.pri{background:var(--teal);color:light-dark(#fff,#08201e)}.ghost{background:transparent;border:1.5px solid var(--line)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--tealbg);color:#f2fbf9;padding:clamp(24px,4vw,44px) max(5vw,16px) clamp(56px,7vw,84px)}
+header .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,48px);font-weight:900}
+header p{margin:8px 0 0;opacity:.85;max-width:36em}
+#trip{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff;max-width:280px}
+#trip::placeholder{color:rgba(255,255,255,.6)}
+</style>
+<header><div class="in">
+  <div><h1>分帳計算機</h1><p>旅行、聚餐、室友分攤都適用。記下誰付了什麼，自動換算外幣，算出最少的轉帳方式。</p></div>
+  <label style="flex:0 1 280px"><span class="sr">行程名稱</span><input id="trip" placeholder="行程名稱，例如：東京五天四夜"></label>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--paper);border-radius:16px;padding:clamp(18px,2.5vw,28px);box-shadow:0 1px 0 var(--line),0 12px 30px -18px rgba(0,0,0,.35)}
+.card+.card{margin-top:20px}
+.card h2{font-size:20px;margin-bottom:14px}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1 1 140px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--field);border:1.5px solid var(--line);border-radius:999px;padding:2px 4px 2px 14px;font-weight:500}
+.chip button{min-height:36px;min-width:36px;padding:0;background:none;color:var(--mute);font-size:18px}
+.fld{display:block;margin-bottom:12px}.fld>span{display:block;font-size:14px;font-weight:500;margin-bottom:4px}
+.who{display:flex;flex-wrap:wrap;gap:8px}
+.who label{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);cursor:pointer;user-select:none}
+.who input{width:18px;min-height:18px;height:18px;accent-color:var(--teal)}
+.who label:has(input:checked){border-color:var(--teal);background:light-dark(#e3f1ef,#123230)}
+.rates{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.rates label{font-size:14px}
+ul.ex{list-style:none;margin:0;padding:0}
+.ex li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border-top:1px dashed var(--line)}
+.ex li:first-child{border-top:0}
+.ex b{font-weight:700}.ex .amt{text-align:right;font-weight:700;white-space:nowrap}
+.ex .meta{font-size:13px;color:var(--mute)}
+.ex .acts{display:flex;gap:4px;justify-content:end}
+.ex .acts button{min-height:36px;padding:4px 10px;font-size:14px;font-weight:500;background:none;color:var(--teal)}
+.empty{color:var(--mute);text-align:center;padding:20px 0}
+.toast{margin-top:10px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<div>
+  <section class="card" aria-labelledby="h-mem">
+    <h2 id="h-mem">成員</h2>
+    <div class="chips" id="chips"></div>
+    <form id="memForm" class="row"><label style="flex:3 1 160px"><span class="sr">新增成員</span><input id="memName" placeholder="輸入名字後按新增" maxlength="20"></label><button class="ghost" style="flex:0 0 auto">新增</button></form>
+  </section>
+
+  <section class="card" aria-labelledby="h-add">
+    <h2 id="h-add">新增一筆花費</h2>
+    <form id="exForm">
+      <label class="fld"><span>項目</span><input id="exDesc" placeholder="例如：晚餐燒肉" maxlength="40"></label>
+      <div class="row">
+        <label class="fld" style="flex:2 1 150px"><span>金額</span><input id="exAmt" type="number" inputmode="decimal" min="0" step="any" placeholder="0" required></label>
+        <label class="fld" style="flex:1 1 110px"><span>幣別</span><select id="exCur"></select></label>
+        <label class="fld" style="flex:2 1 150px"><span>誰付的</span><select id="exPayer"></select></label>
+      </div>
+      <div class="fld"><span>大家平分（取消勾選不分攤的人）</span><div class="who" id="exWho"></div></div>
+      <div class="row"><button class="pri" id="exSubmit">加入花費</button><button type="button" class="ghost" id="exCancel" hidden>取消編輯</button></div>
+      <p class="note" id="exErr" role="alert"></p>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="h-list">
+    <h2 id="h-list">花費明細</h2>
+    <ul class="ex" id="exList"></ul>
+    <div class="toast" id="undo" hidden><span id="undoTxt"></span><button class="ghost" id="undoBtn">復原</button></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-rate">
+    <h2 id="h-rate">匯率（1 外幣 = ? 台幣）</h2>
+    <div class="rates" id="rates"></div>
+    <p class="note">預設匯率只是參考值，請依實際刷卡或換匯的匯率修改。</p>
+  </section>
+</div>
+
+<style>
+.stub{position:sticky;top:16px;background:var(--paper);border-radius:16px 16px 0 0;padding:clamp(20px,3vw,32px);box-shadow:0 12px 30px -18px rgba(0,0,0,.35)}
+.stub::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:12px;background:linear-gradient(-45deg,transparent 8px,var(--paper) 0) 0 0/16px 12px,linear-gradient(45deg,transparent 8px,var(--paper) 0) 0 0/16px 12px}
+.stub h2{font-size:15px;font-weight:500;color:var(--mute)}
+.total{font-size:clamp(36px,5vw,52px);font-weight:900;line-height:1.05;margin:6px 0 2px;color:var(--teal)}
+.sub{color:var(--mute);font-size:14px;margin:0 0 18px}
+.pay{list-style:none;padding:0;margin:0 0 18px;border-top:2px solid var(--ink)}
+.pay li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.pay .who2{font-size:18px;font-weight:700}.pay .arr{color:var(--coral);margin:0 6px}
+.pay .m{font-size:22px;font-weight:900;white-space:nowrap}
+.ok{padding:16px 0;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:18px}
+th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:500;color:var(--mute)}
+.pos{color:var(--teal);font-weight:700}.neg{color:var(--coral);font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:10px}.btns>*{flex:1 1 140px}
+@media(max-width:860px){.stub{position:static}}
+</style>
+<aside class="stub" aria-labelledby="h-res">
+  <h2 id="h-res">結算：誰該付給誰</h2>
+  <div class="total" id="tot">NT$0</div>
+  <p class="sub" id="totSub">總花費</p>
+  <ul class="pay" id="pay"></ul>
+  <table aria-label="每人明細"><thead><tr><th>成員</th><th>已付</th><th>應付</th><th>差額</th></tr></thead><tbody id="bal"></tbody></table>
+  <div class="btns"><button class="pri" id="copy">複製結果貼到 LINE</button><button class="ghost" id="reset">清空重來</button></div>
+  <p class="note" id="copyMsg" role="status"></p>
+  <p class="note" id="sampleNote">目前顯示的是範例資料，按「清空重來」開始記你的帳。</p>
+</aside>
+</main>
+
+<script>
+{
+const KEY='splitbill-v1';
+const DEF_RATES={TWD:1,JPY:0.21,USD:32,KRW:0.024,EUR:35,HKD:4.1,THB:0.95};
+const CUR_NAME={TWD:'台幣',JPY:'日圓',USD:'美金',KRW:'韓元',EUR:'歐元',HKD:'港幣',THB:'泰銖'};
+const sample=()=>({trip:'東京五天四夜',sample:true,members:['小明','阿華','小美'],rates:{...DEF_RATES},expenses:[
+ {id:1,desc:'機場快線車票',amt:7500,cur:'JPY',payer:'小明',who:['小明','阿華','小美']},
+ {id:2,desc:'燒肉晚餐',amt:18600,cur:'JPY',payer:'阿華',who:['小明','阿華','小美']},
+ {id:3,desc:'民宿住宿',amt:12000,cur:'TWD',payer:'小美',who:['小明','阿華','小美']},
+ {id:4,desc:'迪士尼門票（小明沒去）',amt:20000,cur:'JPY',payer:'阿華',who:['阿華','小美']}]});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.members))S=sample();
+S.rates={...DEF_RATES,...S.rates};
+let editId=null,lastDel=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>'NT$'+Math.round(n).toLocaleString('zh-TW');
+const fmtC=(n,c)=>(c==='TWD'?'NT$':'')+Number(n).toLocaleString('zh-TW',{maximumFractionDigits:2})+(c==='TWD'?'':' '+CUR_NAME[c]);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const toTWD=e=>e.amt*(Number(S.rates[e.cur])||0);
+
+function compute(){
+  const b={};S.members.forEach(m=>b[m]={paid:0,owe:0});
+  let total=0;
+  S.expenses.forEach(e=>{
+    const v=toTWD(e),who=e.who.filter(w=>b[w]);
+    if(!b[e.payer]||!who.length)return;
+    total+=v;b[e.payer].paid+=v;who.forEach(w=>b[w].owe+=v/who.length);
+  });
+  const cr=[],db=[];
+  S.members.forEach(m=>{const n=Math.round(b[m].paid-b[m].owe);if(n>0)cr.push([m,n]);else if(n<0)db.push([m,-n])});
+  cr.sort((a,c)=>c[1]-a[1]);db.sort((a,c)=>c[1]-a[1]);
+  const tx=[];let i=0,j=0;
+  while(i<db.length&&j<cr.length){
+    const x=Math.min(db[i][1],cr[j][1]);
+    if(x>0)tx.push([db[i][0],cr[j][0],x]);
+    db[i][1]-=x;cr[j][1]-=x;if(db[i][1]<=0)i++;if(cr[j][1]<=0)j++;
+  }
+  return{b,total,tx};
+}
+
+function render(){
+  $('trip').value=S.trip||'';
+  $('sampleNote').hidden=!S.sample;
+  $('chips').innerHTML=S.members.map((m,i)=>`<span class="chip">${esc(m)}<button type="button" data-rm="${i}" aria-label="移除 ${esc(m)}">×</button></span>`).join('')||'<span class="note">先新增至少兩位成員</span>';
+  const opts=S.members.map(m=>`<option>${esc(m)}</option>`).join('');
+  const pv=$('exPayer').value;$('exPayer').innerHTML=opts;if(S.members.includes(pv))$('exPayer').value=pv;
+  const checked=new Set([...document.querySelectorAll('#exWho input')].map(x=>x.checked?x.value:null).filter(Boolean));
+  const fresh=!document.querySelector('#exWho input');
+  $('exWho').innerHTML=S.members.map(m=>`<label><input type="checkbox" value="${esc(m)}" ${fresh||checked.has(m)||!document.querySelector('#exWho input[value="'+CSS.escape(m)+'"]')?'checked':''}>${esc(m)}</label>`).join('');
+  const cv=$('exCur').value||'TWD';
+  $('exCur').innerHTML=Object.keys(S.rates).map(c=>`<option value="${c}">${CUR_NAME[c]||c}</option>`).join('');$('exCur').value=cv;
+  $('rates').innerHTML=Object.keys(S.rates).filter(c=>c!=='TWD').map(c=>`<label>${CUR_NAME[c]} ${c}<input type="number" step="any" min="0" inputmode="decimal" data-rate="${c}" value="${S.rates[c]}"></label>`).join('');
+  $('exList').innerHTML=S.expenses.length?S.expenses.slice().reverse().map(e=>{
+    const tw=e.cur==='TWD'?'':` ≈ ${fmt(toTWD(e))}`;
+    const all=e.who.length===S.members.length&&S.members.every(m=>e.who.includes(m));
+    return `<li><b>${esc(e.desc||'未命名')}</b><span class="amt">${esc(fmtC(e.amt,e.cur))}</span><span class="meta">${esc(e.payer)} 付 · ${all?'全員平分':esc(e.who.join('、'))+' 平分'}${tw}</span><span class="acts"><button type="button" data-ed="${e.id}">編輯</button><button type="button" data-del="${e.id}">刪除</button></span></li>`;
+  }).join(''):'<li class="empty">還沒有花費，從上面新增第一筆吧</li>';
+  const {b,total,tx}=compute();
+  $('tot').textContent=fmt(total);
+  $('totSub').textContent=`總花費 · ${S.members.length} 人 · 平均每人約 ${fmt(S.members.length?total/S.members.length:0)}`;
+  $('pay').innerHTML=tx.length?tx.map(([f,t,x])=>`<li><span class="who2">${esc(f)}<span class="arr">→</span>${esc(t)}</span><span class="m">${fmt(x)}</span></li>`).join(''):`<li class="ok">${total?'大家剛好打平，不用轉帳 🎉':'新增花費後，這裡會列出轉帳方式'}</li>`;
+  $('bal').innerHTML=S.members.map(m=>{const n=Math.round(b[m].paid-b[m].owe);return `<tr><td>${esc(m)}</td><td>${fmt(b[m].paid)}</td><td>${fmt(b[m].owe)}</td><td class="${n>0?'pos':n<0?'neg':''}">${n>0?'+':''}${n<0?'−':''}${fmt(Math.abs(n)).replace('NT$','')}</td></tr>`}).join('');
+}
+
+function touch(){S.sample=false;save();render()}
+
+$('trip').addEventListener('input',e=>{S.trip=e.target.value;S.sample=false;save();$('sampleNote').hidden=true});
+$('memForm').addEventListener('submit',e=>{e.preventDefault();const n=$('memName').value.trim();
+  if(!n)return;if(S.members.includes(n)){$('memName').select();return}
+  S.members.push(n);$('memName').value='';touch()});
+$('chips').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i==null)return;const m=S.members[i];
+  if(S.expenses.some(x=>x.payer===m||x.who.includes(m))){$('exErr').textContent=`${m} 還有相關花費，請先修改或刪除那些花費再移除。`;$('exErr').scrollIntoView({block:'center'});return}
+  S.members.splice(i,1);touch()});
+$('rates').addEventListener('input',e=>{const c=e.target.dataset.rate;if(!c)return;S.rates[c]=parseFloat(e.target.value)||0;S.sample=false;save();
+  const {b}=compute();render();const el=document.querySelector(`[data-rate="${c}"]`);el.focus();el.setSelectionRange?.(99,99)});
+
+function resetForm(){editId=null;$('exForm').reset();$('exSubmit').textContent='加入花費';$('exCancel').hidden=true;
+  document.querySelectorAll('#exWho input').forEach(x=>x.checked=true);$('exErr').textContent=''}
+$('exCancel').addEventListener('click',resetForm);
+$('exForm').addEventListener('submit',e=>{e.preventDefault();
+  const amt=parseFloat($('exAmt').value),who=[...document.querySelectorAll('#exWho input:checked')].map(x=>x.value);
+  if(S.members.length<1){$('exErr').textContent='請先新增成員。';return}
+  if(!(amt>0)){$('exErr').textContent='請輸入大於 0 的金額。';return}
+  if(!who.length){$('exErr').textContent='至少要勾選一個人分攤。';return}
+  const rec={desc:$('exDesc').value.trim(),amt,cur:$('exCur').value,payer:$('exPayer').value,who};
+  if(editId!=null){Object.assign(S.expenses.find(x=>x.id===editId),rec)}
+  else{rec.id=Date.now();S.expenses.push(rec)}
+  const cur=rec.cur,payer=rec.payer;resetForm();$('exCur').value=cur;$('exPayer').value=payer;touch();$('exDesc').focus()});
+$('exList').addEventListener('click',e=>{
+  const ed=e.target.dataset.ed,del=e.target.dataset.del;
+  if(ed){const x=S.expenses.find(y=>y.id==ed);editId=x.id;$('exDesc').value=x.desc;$('exAmt').value=x.amt;$('exCur').value=x.cur;$('exPayer').value=x.payer;
+    document.querySelectorAll('#exWho input').forEach(i=>i.checked=x.who.includes(i.value));
+    $('exSubmit').textContent='儲存修改';$('exCancel').hidden=false;$('h-add').scrollIntoView({behavior:'smooth',block:'start'});$('exAmt').focus({preventScroll:true})}
+  if(del){const k=S.expenses.findIndex(y=>y.id==del);lastDel={x:S.expenses[k],k};S.expenses.splice(k,1);
+    $('undoTxt').textContent=`已刪除「${lastDel.x.desc||'未命名'}」`;$('undo').hidden=false;if(editId==del)resetForm();touch()}});
+$('undoBtn').addEventListener('click',()=>{if(lastDel){S.expenses.splice(lastDel.k,0,lastDel.x);lastDel=null}$('undo').hidden=true;touch()});
+$('reset').addEventListener('click',()=>{const r=$('reset');
+  if(r.dataset.sure!=='1'){r.dataset.sure='1';r.textContent='再按一次確認清空';setTimeout(()=>{r.dataset.sure='';r.textContent='清空重來'},3000);return}
+  S={trip:'',sample:false,members:[],rates:{...S.rates},expenses:[]};r.dataset.sure='';r.textContent='清空重來';resetForm();save();render();$('memName').focus()});
+$('copy').addEventListener('click',async()=>{
+  const {b,total,tx}=compute();
+  const lines=[`【${S.trip||'分帳結果'}】`,`總花費 ${fmt(total)}，共 ${S.members.length} 人`,'',
+    ...(tx.length?tx.map(([f,t,x])=>`${f} → ${t}：${fmt(x)}`):['大家剛好打平，不用轉帳']),'','明細：',
+    ...S.expenses.map(e=>`・${e.desc||'未命名'} ${fmtC(e.amt,e.cur)}（${e.payer} 付）`)];
+  try{await navigator.clipboard.writeText(lines.join('\n'));$('copyMsg').textContent='已複製，可以直接貼到 LINE 群組。'}
+  catch(err){$('copyMsg').textContent='無法自動複製，請手動選取上方結果。'}});
+
+render();
+}
+</script>
+</body>
+</html>
